@@ -1,2 +1,7 @@
-out
+.cache
+
+compile_commands.json
+
+txt/
+out/
 

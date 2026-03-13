@@ -1,34 +1,40 @@
-PS = 550A
+PS  = 550A
 CXX = clang++
 
-run: out/$(PS).out | out
-	@mkdir -p out
-	@out/$(PS).out < txt/$(PS).txt
+CONTEST := $(shell echo $(PS) | sed 's/[A-Z]//')
+PROB    := $(shell echo $(PS) | sed 's/[0-9]*//')
+PAD     := $(shell printf "%04d" $(CONTEST))
+TOP     := $(shell echo $(PAD) | cut -c1-2)
+
+CPP = cpp/$(TOP)/$(CONTEST)/$(PROB).cpp
+TXT = txt/$(TOP)/$(CONTEST)/$(PROB).txt
+OUT = out/$(TOP)/$(CONTEST)/$(PROB).out
+
+
+run: $(OUT)
+	@$(OUT) < $(TXT)
 	@echo ""
 
-out/$(PS).out: cpp/$(PS).cpp | out 
-	@$(CXX) cpp/$(PS).cpp -o out/$(PS).out
+$(OUT): $(CPP)
+	@mkdir -p $(dir $(OUT))
+	@$(CXX) $(CPP) -o $(OUT)
 
-new: txt
-	@if [ -f cpp/$(PS).cpp ]; then \
-		echo "cpp/$(PS).cpp already exists. Aborting."; \
+new:
+	@if [ -f $(CPP) ]; then \
+		echo "$(CPP) already exists. Aborting."; \
 	else \
-		cp template.cpp cpp/$(PS).cpp; \
+		mkdir -p $(dir $(CPP)) $(dir $(TXT)); \
+		cp template.cpp $(CPP); \
+		touch $(TXT); \
 	fi
-	@touch txt/$(PS).txt
 
-new-force: txt
-	@cp template.cpp cpp/$(PS).cpp
-	@touch txt/$(PS).txt
-
-txt:
-	@mkdir -p txt
-
-out:
-	@mkdir -p out
+new-force:
+	@mkdir -p $(dir $(CPP)) $(dir $(TXT))
+	@cp template.cpp $(CPP)
+	@touch $(TXT)
 
 clean:
-	@rm -rf out/*.out
+	@rm -rf out
 
-.PHONY: run new clean
+.PHONY: run new new-force clean
 
